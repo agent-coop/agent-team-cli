@@ -9,7 +9,7 @@ import chalk from 'chalk';
 import ora from 'ora';
 import * as fs from 'fs/promises';
 import * as path from 'path';
-import { ConfigManager } from '../config';
+import { ConfigManager } from '../config'';
 
 export const initCommand = new Command('init')
   .description('Initialize agent-team configuration')
@@ -58,15 +58,15 @@ export const initCommand = new Command('init')
         config = {
           project: {
             name: answers.projectName,
-            type: answers.projectType,
+            type: answers.projectType as 'fullstack' | 'backend' | 'frontend' | 'microservice',
             version: '1.0.0',
           },
           team: [],
           plugins: [],
           adapters: {
-            registry: { type: 'json-file', config: { path: '.claude/team/registry.json' } },
-            git: { type: 'local-git', config: { repoPath: '.' } },
-            task: { type: 'none', config: {} },
+            registry: { type: 'json-file' as const, config: { path: '.claude/team/registry.json' } },
+            git: { type: 'local-git' as const, config: { repoPath: '.' } },
+            task: { type: 'none' as const, config: {} },
             notification: [{ type: 'console', enabled: true, config: {} }],
           },
         };

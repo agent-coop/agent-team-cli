@@ -10,6 +10,7 @@ export interface Registry {
 
 export interface AgentMember {
   name: string;
+  name_display?: string;
   type: AgentType;
   status: AgentStatus;
   skills: string[];

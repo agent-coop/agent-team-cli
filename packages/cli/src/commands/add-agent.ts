@@ -7,14 +7,14 @@ import { Command } from 'commander';
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import ora from 'ora';
-import { ConfigManager } from '../config';
+import { ConfigManager } from '../config'';
 import {
   RegistryManager,
   JsonFileStorage,
   AgentMember,
   NotificationAdapter,
   ConsoleNotificationAdapter,
-} from '@agent-team/core';
+} from '@agent-team/core'';
 
 export const addAgentCommand = new Command('add-agent')
   .description('Add a new agent to the team')
@@ -86,6 +86,19 @@ export const addAgentCommand = new Command('add-agent')
         },
         taskmaster_alias: id.replace(/-backend|-frontend|-qa|-sre$/, ''),
       };
+
+      // 添加成员
+      await manager.addMember(member);
+
+      spinner.succeed(chalk.green(`✓ Agent added: ${id} (${name})`));
+
+      // 显示信息
+      console.log('\nAgent details:');
+      console.log(`  ID: ${chalk.cyan(id)}`);
+      console.log(`  Name: ${chalk.cyan(name)}`);
+      console.log(`  Type: ${chalk.yellow(type)}`);
+      console.log(`  Skills: ${skills.length > 0 ? skills.join(', ') : 'general'}`);
+      console.log(`  Worktree: ${chalk.gray(member.worktree_path)}`);
 
       // 添加成员
       await manager.addMember(member);

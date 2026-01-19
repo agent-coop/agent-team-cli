@@ -4,6 +4,7 @@
  */
 
 import * as fs from 'fs/promises';
+import * as fsSync from 'fs';
 import * as path from 'path';
 import { Registry } from '../../models/Registry';
 import { RegistryStorage } from './interface';
@@ -47,9 +48,13 @@ export class JsonFileStorage implements RegistryStorage {
   }
 
   watch(callback: (registry: Registry) => void): void {
-    fs.watch(this.filePath, async () => {
-      const registry = await this.load();
-      callback(registry);
+    fsSync.watchFile(this.filePath, { interval: 1000 }, async () => {
+      try {
+        const registry = await this.load();
+        callback(registry);
+      } catch (error) {
+        // Ignore errors during watch
+      }
     });
   }
 

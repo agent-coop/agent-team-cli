@@ -50,7 +50,6 @@ export const statusCommand = new Command('status')
         });
 
         members.forEach((member) => {
-          const statusIcon = getStatusIcon(member.status);
           const statusText = formatStatus(member.status);
           const tasksText = member.current_tasks.length > 0 ? member.current_tasks.join(', ') : 'None';
 
@@ -101,7 +100,7 @@ export const statusCommand = new Command('status')
         console.log(chalk.bold('Performance:'));
         console.log(`  Completion Rate: ${chalk.bold(completionRate.toFixed(1) + '%')}`);
         console.log(`  Avg Task Time: ${chalk.bold(avgTime + 'h')}`);
-        console.log(`  Total Completed: ${chalk.bold(total)}\n`);
+        console.log(`  Total Completed: ${chalk.bold(totalCompleted)}\n`);
       }
     } catch (error) {
       console.error(chalk.red('Error loading status:'), error);
@@ -109,14 +108,6 @@ export const statusCommand = new Command('status')
     }
   });
 
-function getStatusIcon(status: AgentStatus): string {
-  const icons = {
-    idle: '🟢',
-    'in-progress': '🟡',
-    offline: '⚪',
-  };
-  return icons[status] || '❓';
-}
 
 function formatStatus(status: AgentStatus): string {
   const colors = {
