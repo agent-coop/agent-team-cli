@@ -1,0 +1,201 @@
+# ============================================
+# auto-parallel-dev 配置文件示例
+# ============================================
+#
+# 复制此文件到项目根目录并重命名为 .parallel-team.yml
+#
+# 命令：
+#   cp config.example.yml .parallel-team.yml
+#
+# ============================================
+
+# 配置版本（用于迁移检测）
+config_version: "1.0"
+
+# ============================================
+# 项目信息
+# ============================================
+project:
+  name: "小芽家教"
+  root: "/home/luwei/workspace/github/sprout-chat"
+  description: "面向一年级学生的 AI-First 个性化家教助手"
+
+# ============================================
+# 团队定义
+# ============================================
+team:
+  name: "小芽家教开发团队"
+  created_at: "2026-01-20"
+  created_by: "auto-parallel-dev skill"
+
+  # 团队成员列表
+  members:
+    # 后端开发成员
+    - id: alice-backend
+      name: Alice Chen
+      type: backend
+      skills: [python, fastapi, sql, auth, security]
+
+    - id: bob-backend
+      name: Bob Smith
+      type: backend
+      skills: [python, database, orm, security]
+
+    # 前端开发成员
+    - id: carol-frontend
+      name: Carol Wang
+      type: frontend
+      skills: [react, typescript, tailwind, vitest]
+
+    - id: david-frontend
+      name: David Liu
+      type: frontend
+      skills: [react, typescript, vite, cypress]
+
+    # QA 测试成员
+    - id: emily-qa
+      name: Emily Zhang
+      type: qa
+      skills: [jest, cypress, integration-testing]
+
+# ============================================
+# Task-Master 配置
+# ============================================
+taskmaster:
+  # 是否启用 Task-Master 集成
+  enabled: true
+
+  # 是否自动从 specs/*/tasks.md 导入任务
+  auto_import: false
+
+  # Tag 映射（逻辑 ID → Task-Master tag）
+  # 用于确定任务应该从哪个 tag 查询
+  tag_mappings:
+    "LWP-2.*": "frontend-student-ui"
+    "LWP-2.2.*": "learning-management"
+
+# ============================================
+# 监控配置
+# ============================================
+monitoring:
+  # 检查间隔（秒）- 必须≥ 30 秒（时间边界）
+  check_interval: 30
+
+  # 最大并发 Agent 数（防止资源耗尽）
+  max_concurrent_agents: 10
+
+  # Agent 启动验证时间（秒）- 必须≤ 5 秒（时间边界）
+  agent_verification_timeout: 5
+
+  # 项目完成检测（连续 N 次检查无任务时判定完成）
+  completion_threshold: 3
+
+# ============================================
+# 错误处理配置
+# ============================================
+error_handling:
+  # 重试配置
+  max_retries: 3
+  retry_backoff: [1, 5, 10]  # 指数退避（秒）
+
+  # 错误日志文件
+  log_file: ".claude/team/errors.log"
+  max_log_size: "10MB"
+
+  # 致命错误（暂停监控）
+  fatal_errors:
+    - "disk_space_insufficient"
+    - "registry_corrupted"
+    - "taskmaster_unavailable"
+    - "config_file_invalid"
+
+  # 可恢复错误（记录后继续）
+  recoverable_errors:
+    - "agent_launch_failed"
+    - "gatekeeper_rejection"
+    - "dependency_not_satisfied"
+
+# ============================================
+# 任务分配策略
+# ============================================
+assignment:
+  # 每个成员一次分配的任务数量
+  tasks_per_member: 4
+
+  # 技能匹配阈值（0-1）
+  # 如果匹配度低于此值，不分配该任务
+  skill_match_threshold: 0.6
+
+  # 优先级权重
+  priority_weights:
+    high: 10
+    medium: 5
+    low: 1
+
+# ============================================
+# 清理策略（暂未实现）
+# ============================================
+cleanup:
+  # 自动清理 Worktree（当前版本不实现）
+  auto_cleanup_worktrees: false
+
+  # 清理前归档（当前版本不实现）
+  archive_before_cleanup: false
+
+  # 归档目录（当前版本不使用）
+  archive_dir: ".worktrees-archive"
+
+  # 保留最近 N 个提交（当前版本不使用）
+  keep_commits: 0
+
+# ============================================
+# 开发模式（调试用）
+# ============================================
+development:
+  # 启用详细日志（当前版本不实现）
+  verbose: false
+
+  # 启用性能分析（当前版本不实现）
+  profiling: false
+
+  # 模拟模式（不实际启动 Agent）
+  dry_run: false
+
+# ============================================
+# 边界检查（严格模式）
+# ============================================
+boundaries:
+  # 启用严格边界检查
+  strict_mode: true
+
+  # 文件操作边界
+  allowed_files:
+    - ".claude/team/registry.json"
+    - ".claude/team/errors.log"
+    - ".parallel-team.yml"
+
+  # 工具使用边界
+  allowed_tools:
+    - "Read"
+    - "Edit"
+    - "Task"
+    - "mcp__task-master-ai__*"
+
+  # 允许的 Agent 类型
+  allowed_agent_types:
+    - "backend-dev"
+    - "frontend-dev"
+    - "qa"
+
+  # 时间边界（秒）
+  min_check_interval: 30
+  max_sync_duration: 60
+  max_agent_verification: 5
+
+# ============================================
+# 版本历史
+# ============================================
+# v1.0 (2026-01-20)
+# - 初始版本
+# - 零外部脚本实现
+# - 严格边界限制
